@@ -1,0 +1,118 @@
+# TDD Schema for OpenSpec
+# Test-Driven Development workflow with vertical slices (tracer bullets)
+name: tdd
+version: 1
+description: |
+  Test-driven development workflow using vertical slices.
+  Each behavior is implemented via RED → GREEN → REFACTOR cycle.
+  
+  Philosophy:
+  - Tests verify behavior through public interfaces, not implementation
+  - One test at a time (vertical slices, not horizontal)
+  - Write failing test before code
+  - Minimal code to pass, then refactor
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Change proposal with testable acceptance criteria
+    template: proposal.md
+    instruction: |
+      Create a proposal that focuses on WHAT behavior needs to be built, not HOW.
+      
+      Include acceptance criteria that can be verified by tests.
+      For each acceptance criterion, specify:
+      - The behavior being tested
+      - How a test would verify this behavior
+      
+      Avoid describing implementation details - focus on observable outcomes.
+    requires: []
+
+  - id: specs
+    generates: specs/**/*.md
+    description: Requirements with test verification approach
+    template: spec.md
+    instruction: |
+      Create specs that specify behaviors, not implementation.
+      
+      For each requirement, include:
+      1. The behavior (what the system should do)
+      2. Test verification approach (how to test this behavior)
+      3. Integration-style test structure (test through public APIs)
+      
+      Use Given/When/Then format where applicable.
+      Specify interfaces to test through, not internal implementation.
+    requires:
+      - proposal
+
+  - id: design
+    generates: design.md
+    description: Technical design with testability considerations
+    template: design.md
+    instruction: |
+      Create a design that emphasizes testability.
+      
+      Design interfaces for testability:
+      - Accept dependencies as parameters, don't create them internally
+      - Return results rather than producing side effects
+      - Keep surface area small (fewer methods = fewer tests needed)
+      
+      Consider:
+      - What are the public interfaces to test through?
+      - How can collaborators be injected/mocked?
+      - What are the observable outcomes?
+    requires:
+      - specs
+
+  - id: tasks
+    generates: tasks.md
+    description: Implementation tasks in TDD vertical slice pairs
+    template: tasks.md
+    instruction: |
+      Create task pairs following the RED → GREEN → REFACTOR cycle.
+      
+      CRITICAL: Use VERTICAL SLICES, not horizontal:
+      - For each behavior, write test FIRST, then implementation
+      - Never write all tests then all implementation
+      
+      Task structure for each behavior:
+      1. RED: Write failing test for ONE behavior
+      2. GREEN: Write minimal code to pass the test
+      3. REFACTOR: Improve code without breaking tests
+      
+      Format:
+      ## Behavior: [Behavior Name]
+      
+      ### Phase 1: RED (write failing test)
+      - [ ] 1.1 Write failing test in `tests/` directory
+      - [ ] 1.2 Verify test fails (expected failure)
+      
+      ### Phase 2: GREEN (make it pass)
+      - [ ] 2.1 Write minimal implementation to pass
+      - [ ] 2.2 Verify test passes
+      
+      ### Phase 3: REFACTOR (improve)
+      - [ ] 3.1 Clean up code, extract duplication
+      - [ ] 3.2 Ensure all tests still pass
+      
+      Repeat for each behavior. Move to next behavior only after completing
+      RED→GREEN→REFACTOR for current one.
+    requires:
+      - design
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    Implement tasks following TDD vertical slice workflow:
+    
+    1. Start with first behavior's RED task
+    2. Write failing test (should fail before implementation)
+    3. Run test to confirm failure
+    4. Write minimal code to pass
+    5. Run test to confirm pass
+    6. Refactor if needed, ensure tests still pass
+    7. Move to next behavior
+    
+    NEVER skip the RED phase - always write test before implementation.
+    NEVER write multiple tests before implementing - one at a time.
