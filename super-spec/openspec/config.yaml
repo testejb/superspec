@@ -1,0 +1,62 @@
+schema: superspec
+
+# ═══════════════════════════════════════════════════════════
+# Superspec 知识飞轮配置
+# ═══════════════════════════════════════════════════════════
+
+# OpenSpec 阶段 → Superpowers Skill 映射
+# agent 进入对应阶段时自动加载这些 Skill
+phase_skills:
+  explore:
+    - brainstorming
+    - openspec-explore
+  proposal:
+    - brainstorming
+    - writing-plans
+  specs: []
+  design:
+    - brainstorming
+  tasks:
+    - writing-plans
+  apply:
+    - subagent-driven-development
+    - test-driven-development
+    - systematic-debugging
+    - verification-before-completion
+  archive:
+    - finishing-a-development-branch
+
+# wiki-distill 控制
+wiki_distill:
+  # archive 阶段是否提示用户执行 wiki-distill
+  # true:  归档完成后询问 "是否将本次变更的设计决策蒸馏到 wiki？"
+  # false: 归档完成后静默跳过，不询问
+  enabled: true
+
+context: |
+  本项目使用 Superspec 知识飞轮工作流。
+
+  职责分工：
+  - OpenSpec 产出 Spec（需求定义），管理流程完整性
+  - Superpowers follow Spec 驱动执行（子代理编排、TDD、调试）
+  - OpenWiki 沉淀设计经验，反哺后续变更
+
+  工作流约定：
+  - explore 阶段：可选择查询 OpenWiki 获取历史设计经验
+  - proposal 阶段：产出 proposal.md（why & what）
+  - design 阶段：重要设计决策请标注 **待蒸馏** 标签
+  - tasks 阶段：产出融合制品 tasks.md（checkbox + @superpowers 元数据）
+  - apply 阶段：Superpowers follow Spec 执行，OpenSpec 管理进度
+  - archive 阶段：可将设计决策蒸馏到 OpenWiki
+
+rules:
+  proposal:
+    - Spec 使用 SHALL/MUST 定义系统行为
+    - 每个需求至少一个验收场景
+  design:
+    - 重要设计决策标注 **待蒸馏** 标签
+    - 格式：**决策**: [描述] | **理由**: [原因] | **备选**: [方案] | **待蒸馏**
+  tasks:
+    - 每个 Phase 必须包含 @superpowers 元数据注释
+    - Phase 间依赖关系必须明确
+    - checkbox 格式保持 `- [ ] X.Y 任务描述`
